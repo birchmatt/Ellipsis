@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTE Trainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --deception-low: #22c55e;
+    --deception-mid: #eab308;
+    --deception-high: #ef4444;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .header-stat span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    gap: 0;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-btn {
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .nav-btn:hover { color: var(--text); }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    padding: 20px;
+    max-width: 700px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  .filter-chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: var(--font-display);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .filter-chip:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+  }
+
+  .card-eyebrow .region-tag {
+    color: var(--accent2);
+  }
+
+  /* QUESTION */
+  .question-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .scenario-context {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent2);
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .option-btn {
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.08);
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(34,197,94,0.1);
+    color: var(--green);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(239,68,68,0.08);
+    color: var(--red);
+  }
+
+  .option-btn.revealed {
+    border-color: var(--green);
+    background: rgba(34,197,94,0.06);
+    color: var(--green);
+    opacity: 0.7;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct {
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.3);
+  }
+
+  .feedback.wrong {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .feedback-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .feedback.correct .feedback-title { color: var(--green); }
+  .feedback.wrong .feedback-title { color: var(--red); }
+
+  .feedback-body {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .drs-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    background: var(--surface2);
+  }
+
+  .drs-low { color: var(--deception-low); border: 1px solid var(--deception-low); }
+  .drs-mid { color: var(--deception-mid); border: 1px solid var(--deception-mid); }
+  .drs-high { color: var(--deception-high); border: 1px solid var(--deception-high); }
+
+  /* ACTIONS */
+  .card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #3b7de8; }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+
+  /* UNLOCK BANNER */
+  .unlock-banner {
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(79,142,247,0.1));
+    border: 1px solid var(--accent2);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: none;
+    text-align: center;
+  }
+
+  .unlock-banner.show { display: block; }
+
+  .unlock-banner-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .unlock-banner-body {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* STATS SCREEN */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .stat-card-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .stat-card-value {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+
+  .stat-card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* REGION BREAKDOWN */
+  .region-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .region-row:last-child { border-bottom: none; }
+
+  .region-name {
+    width: 140px;
+    font-size: 13px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .region-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .region-bar-fill {
+    height: 100%;
+    background: var(--accent2);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .region-pct {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* TIER BADGE */
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    margin-left: 8px;
+  }
+
+  .tier-1 { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+  .tier-2 { background: rgba(234,179,8,0.15); color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); }
+  .tier-3 { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+  /* LOCKED */
+  .locked-notice {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .locked-notice .lock-icon { font-size: 32px; margin-bottom: 12px; }
+  .locked-notice p { font-size: 14px; line-height: 1.6; }
+  .locked-notice strong { color: var(--yellow); }
+
+  /* MODE TOGGLE */
+  .mode-toggle {
+    display: flex;
+    gap: 0;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 3px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 480px) {
+    .main { padding: 16px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .header-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">BTE Trainer</div>
+  <div class="header-stats">
+    <div class="header-stat">Score <span id="hdr-score">0</span></div>
+    <div class="header-stat">Streak <span id="hdr-streak">0</span></div>
+    <div class="header-stat">Level <span id="hdr-level">1</span></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('practice')">Practice</button>
+  <button class="nav-btn" onclick="showTab('stats')">My Stats</button>
+  <button class="nav-btn" onclick="showTab('reference')">Reference</button>
+</div>
+
+<!-- PRACTICE TAB -->
+<div id="tab-practice" class="main">
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('recognition')">Recognition</button>
+    <button class="mode-btn" onclick="setMode('application')">Application</button>
+  </div>
+
+  <div class="filter-label">Body Region</div>
+  <div class="filter-bar" id="region-filters"></div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div id="unlock-banner" class="unlock-banner">
+    <div class="unlock-banner-title">New Elements Unlocked</div>
+    <div class="unlock-banner-body" id="unlock-text"></div>
+  </div>
+
+  <div id="question-area"></div>
+</div>
+
+<!-- STATS TAB -->
+<div id="tab-stats" class="main" style="display:none">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-label">Total Score</div>
+      <div class="stat-card-value" id="st-score">0</div>
+      <div class="stat-card-sub">points earned</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Accuracy</div>
+      <div class="stat-card-value" id="st-accuracy">0%</div>
+      <div class="stat-card-sub" id="st-attempts">0 attempts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Best Streak</div>
+      <div class="stat-card-value" id="st-streak">0</div>
+      <div class="stat-card-sub">correct in a row</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Elements Seen</div>
+      <div class="stat-card-value" id="st-seen">0</div>
+      <div class="stat-card-sub" id="st-total-el">of 0 unlocked</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-eyebrow">Accuracy by Region</div>
+    <div id="region-breakdown"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-eyebrow">Weak Spots</div>
+    <div id="weak-spots"></div>
+  </div>
+
+  <div style="margin-top:16px">
+    <button class="btn btn-ghost" onclick="resetStats()">Reset All Stats</button>
+  </div>
+</div>
+
+<!-- REFERENCE TAB -->
+<div id="tab-reference" class="main" style="display:none">
+  <div class="filter-bar" id="ref-filters"></div>
+  <div id="ref-list"></div>
+</div>
+
+<script>
+// =====================================================
+// DATA
+// =====================================================
+
+const REGIONS = ['Face','Head','Body','Legs','Object','Verbal'];
+
+const ELEMENTS = [
+  // FACE - Tier 1
+  {id:'Ef', name:'Brow Flash', region:'Face', tier:1, drs:1.0,
+   description:'A rapid upward movement of both eyebrows, typically lasting less than 1/5 second.',
+   confirming:['Downcast eyes','Open gesture'],
+   application:'Use mirroring to build rapport. When someone Brow Flashes you, it signals recognition and openness.',
+   scenario:'During an interview, the subject briefly raises both eyebrows when you mention a specific name. What are you observing?',
+   options:['Brow Flash (Ef)','Lip Compress (Lc)','Brow Narrow (Bn)','Head Tilt (Ht)']},
+
+  {id:'Fl', name:'Flushing', region:'Face', tier:1, drs:1.5,
+   description:'Visible reddening of the face and/or neck, driven by the autonomic nervous system.',
+   confirming:['Ear redness','Open or closed gesture'],
+   application:'Flushing is involuntary. It signals high emotional arousal, stress, or deception stress. Note it but do not confront immediately.',
+   scenario:'You ask a direct question and notice the subject\'s face and ears redden within seconds. What element are you seeing?',
+   options:['Flushing (Fl)','Turtling (Tu)','Lip Compress (Lc)','Ventilation (Vh)']},
+
+  {id:'Bn', name:'Brow Narrow', region:'Face', tier:1, drs:2.5,
+   description:'Drawing of the eyebrows inward and downward, creating vertical lines between the brows.',
+   confirming:['Brow movement','Closed gesture'],
+   application:'Signals concentration, confusion or disagreement. Pair with other indicators before drawing conclusions.',
+   scenario:'You present a piece of information and the subject frowns with brows pulling inward toward the center. What is this?',
+   options:['Brow Narrow (Bn)','Brow Flash (Ef)','Yawn (Yn)','Flushing (Fl)']},
+
+  {id:'Yn', name:'Yawn', region:'Face', tier:1, drs:1.0,
+   description:'Full mouth opening with deep inhalation, often with eye watering.',
+   confirming:['Eyes watering','Relaxed posture'],
+   application:'Often signals boredom or low engagement. Use as a cue to change your conversational approach or increase stimulation.',
+   scenario:'Midway through your conversation, the subject opens their mouth wide and takes a deep breath. What is this signal?',
+   options:['Yawn (Yn)','Ventilation (Vh)','Turtling (Tu)','Swallow (Sw)']},
+
+  {id:'Ts', name:'Teeth Suck', region:'Face', tier:1, drs:1.5,
+   description:'Sucking air or saliva through the teeth, often producing a soft clicking or hissing sound.',
+   confirming:['Lip movement','Closed gesture'],
+   application:'Signals mild disapproval or skepticism. Watch for it after you deliver information the subject may disagree with.',
+   scenario:'After you make a statement, the subject briefly pulls air through their teeth with a soft hissing sound. This is:',
+   options:['Teeth Suck (Ts)','Swallow (Sw)','Lip Compress (Lc)','Squint (Sa)']},
+
+  {id:'Tu', name:'Turtling', region:'Face', tier:2, drs:2.0,
+   description:'The chin drops toward the chest and the shoulders rise, creating a turtle-like protective posture.',
+   confirming:['Shoulder rise','Closed gesture'],
+   application:'Strong self-protection signal. Often appears when subjects feel threatened or under scrutiny. Back off pressure temporarily.',
+   scenario:'As you increase questioning pressure, the subject\'s chin drops and shoulders rise toward their ears. You are seeing:',
+   options:['Turtling (Tu)','Shrug (Sh)','Head Tilt (Ht)','Steeple (St)']},
+
+  {id:'Jc', name:'Jaw Clench', region:'Face', tier:2, drs:2.5,
+   description:'Visible tightening of the jaw muscles, often creating a visible bulge at the temple or jaw line.',
+   confirming:['Tight lips','Closed gesture'],
+   application:'High stress or anger indicator. A jaw clench after a question is a strong signal worth noting. Do not challenge immediately.',
+   scenario:'You ask about a sensitive topic and notice the muscles along the subject\'s jaw tighten visibly. What element is this?',
+   options:['Jaw Clench (Jc)','Teeth Suck (Ts)','Lip Compress (Lc)','Brow Narrow (Bn)']},
+
+  {id:'Om', name:'Object-Mouth', region:'Face', tier:2, drs:2.0,
+   description:'Placing an object (pen, finger, glasses) near or in the mouth during conversation.',
+   confirming:['Object handling','Variable gesture'],
+   application:'Self-soothing behavior. Signals internal processing or mild stress. Good time to ask open-ended questions.',
+   scenario:'While answering a question, the subject raises a pen to their lips and holds it there. This is called:',
+   options:['Object-Mouth (Om)','Lip Retract (Ot)','Squint (Sa)','Contempt (Co)']},
+
+  {id:'Lc', name:'Lip Compress', region:'Face', tier:2, drs:2.0,
+   description:'Pressing the lips firmly together, reducing their visibility or creating a thin line.',
+   confirming:['Closed gesture','Stress indicators'],
+   application:'Signals withholding, suppression or disagreement. Often appears just before or after someone chooses not to say something.',
+   scenario:'You make a request and the subject presses their lips tightly together without speaking. What are you observing?',
+   options:['Lip Compress (Lc)','Teeth Suck (Ts)','Jaw Clench (Jc)','Turtling (Tu)']},
+
+  {id:'Hb', name:'Head Back', region:'Face', tier:3, drs:2.5,
+   description:'A backward movement of the head, typically a fast recoil reaction.',
+   confirming:['Open gesture','Surprise indicators'],
+   application:'Usually a surprise or disbelief response. Note what triggered it to understand what the subject finds unexpected.',
+   scenario:'You reveal a piece of information and the subject\'s head snaps backward quickly. What element is this?',
+   options:['Head Back (Hb)','Head Tilt (Ht)','Turtling (Tu)','Brow Flash (Ef)']},
+
+  // HEAD - Tier 1
+  {id:'Ht', name:'Head Tilt', region:'Head', tier:1, drs:1.0,
+   description:'A lateral inclination of the head to one side, exposing the neck.',
+   confirming:['Open gesture','Engaged posture'],
+   application:'Strong rapport and interest signal. When you see it, the subject is engaged. Use this moment to deepen the conversation.',
+   scenario:'As you speak, the subject slowly tilts their head to one side and maintains eye contact. What are you observing?',
+   options:['Head Tilt (Ht)','Head Back (Hb)','Turtling (Tu)','Brow Flash (Ef)']},
+
+  {id:'Hd', name:'Downcast', region:'Head', tier:1, drs:2.0,
+   description:'The head drops forward and downward, chin toward chest, eyes directed at the floor.',
+   confirming:['Closed gesture','Withdrawn posture'],
+   application:'Signals shame, guilt or emotional withdrawal. Give space and use softer questioning. Avoid aggressive follow-up.',
+   scenario:'After you confront a subject with contradictory information, their head drops and eyes go to the floor. What is this?',
+   options:['Downcast (Hd)','Turtling (Tu)','Head Back (Hb)','Head Tilt (Ht)']},
+
+  {id:'Ha', name:'Happiness', region:'Head', tier:1, drs:1.0,
+   description:'Genuine facial expression involving eye muscle activation (Duchenne smile) with upward cheek movement.',
+   confirming:['Eye crinkle','Open gesture'],
+   application:'Distinguishing genuine from social smiles is key. A genuine smile involves the eyes. A social smile does not.',
+   scenario:'The subject smiles with their full face, including visible wrinkling around the eyes. What element is this?',
+   options:['Happiness (Ha)','Yawn (Yn)','Brow Flash (Ef)','Contempt (Co)']},
+
+  // BODY - Tier 1
+  {id:'Ga', name:'Guiding', region:'Body', tier:1, drs:1.0,
+   description:'Using a hand or arm to direct or guide another person\'s movement or attention.',
+   confirming:['Open gesture','Hands visible'],
+   application:'Positive rapport signal. The subject is comfortable enough to physically guide you. Reciprocate to build connection.',
+   scenario:'The subject places a hand on your shoulder to direct you toward a seat. This is called:',
+   options:['Guiding (Ga)','Baton (Ba)','Vrt. Shake (Ye)','Steeple (St)']},
+
+  {id:'Ba', name:'Baton', region:'Body', tier:1, drs:1.0,
+   description:'Repetitive up-and-down hand movements used to emphasize points during speech.',
+   confirming:['Open gesture','Hand movement'],
+   application:'Signals confidence and emphasis. The subject is stressing key points. Pay close attention to what they emphasize.',
+   scenario:'While making a point, the subject repeatedly moves their hand up and down in rhythm with their words. What is this?',
+   options:['Baton (Ba)','Guiding (Ga)','Vrt. Shake (Ye)','Pupil Dil (Pd)']},
+
+  {id:'Sh', name:'Shrug', region:'Body', tier:1, drs:1.0,
+   description:'One or both shoulders raise toward the ears, often with palms up.',
+   confirming:['Palms up','Open gesture'],
+   application:'Signals uncertainty or distancing from a statement. A shrug after a firm claim is a contradiction worth noting.',
+   scenario:'A subject says "I definitely didn\'t know about that" while their shoulders rise toward their ears. What are you seeing?',
+   options:['Shrug (Sh)','Turtling (Tu)','Steeple (St)','Single Shrug (Ss)']},
+
+  {id:'Ss', name:'Single Shrug', region:'Body', tier:2, drs:3.5,
+   description:'One shoulder raises briefly, often without the subject\'s awareness.',
+   confirming:['Closed gesture','Unilateral movement'],
+   application:'High deception indicator. A single unilateral shrug during a confident verbal statement is a significant red flag.',
+   scenario:'The subject says "I am completely sure" and one shoulder briefly lifts. What element are you seeing?',
+   options:['Single Shrug (Ss)','Shrug (Sh)','Turtling (Tu)','Steeple (St)']},
+
+  {id:'St', name:'Steeple', region:'Body', tier:1, drs:1.5,
+   description:'Fingertips pressed together forming a church steeple shape, elbows often out.',
+   confirming:['Upright posture','Confident stance'],
+   application:'Strong confidence signal. Often appears when someone believes they have control or superior knowledge. Good time to probe.',
+   scenario:'The subject places fingertips together in a tent-like shape while leaning back in their chair. What is this?',
+   options:['Steeple (St)','Guiding (Ga)','Baton (Ba)','Single Wrap (Wp)']},
+
+  {id:'Bh', name:'Behind Hd', region:'Body', tier:2, drs:1.5,
+   description:'Both hands clasped or placed behind the head, elbows out to sides.',
+   confirming:['Open posture','Relaxed shoulders'],
+   application:'Dominance and comfort signal. Subject feels in control. A good time to shift power dynamics if needed.',
+   scenario:'The subject leans back, places both hands behind their head and spreads their elbows wide. What element is this?',
+   options:['Behind Hd (Bh)','Steeple (St)','Arm-Hips (Ah)','Self-Hug (Sha)']},
+
+  {id:'Ah', name:'Arms-Hips', region:'Body', tier:1, drs:1.5,
+   description:'Both hands placed on hips with elbows pointed outward.',
+   confirming:['Open stance','Upright posture'],
+   application:'Authority and challenge signal. Often used when someone is asserting dominance or preparing to confront.',
+   scenario:'A subject stands up and places both hands on their hips while staring at you. What are you observing?',
+   options:['Arms-Hips (Ah)','Behind Hd (Bh)','Steeple (St)','Guiding (Ga)']},
+
+  {id:'Sha', name:'Self-Hug', region:'Body', tier:2, drs:1.5,
+   description:'Arms wrapped around the torso in a self-embracing gesture.',
+   confirming:['Closed gesture','Inward posture'],
+   application:'Self-comfort and anxiety signal. Subject is seeking self-reassurance. Reduce pressure and use open-ended questions.',
+   scenario:'As the conversation intensifies, the subject crosses their arms and grabs their own shoulders. This is:',
+   options:['Self-Hug (Sha)','Single Wrap (Wp)','Arm-Hips (Ah)','Behind Hd (Bh)']},
+
+  // LEGS - Tier 1
+  {id:'Ia', name:'In Air', region:'Legs', tier:1, drs:1.0,
+   description:'One or both feet lifted slightly off the floor and held in the air.',
+   confirming:['Seated position','Variable gesture'],
+   application:'Excitement or readiness signal. Subject is energized. Good moment to make your key ask or proposal.',
+   scenario:'You deliver exciting news and notice the subject\'s foot lifts slightly off the floor. What element is this?',
+   options:['In Air (Ia)','Toes Up (Agg)','Leg Cross (Lg)','Lock Ankle (La)']},
+
+  {id:'Lg', name:'Leg Cross', region:'Legs', tier:1, drs:2.0,
+   description:'One leg crossed over the other at the knee or ankle.',
+   confirming:['Variable gender','Seated position'],
+   application:'Context dependent. Comfort cross (ankle over knee, open) signals ease. Tight cross signals defensiveness or closure.',
+   scenario:'A subject who was seated openly now crosses their legs tightly at the knee after your last question. What changed?',
+   options:['Leg Cross (Lg)','Lock Ankle (La)','In Air (Ia)','Toes Up (Agg)']},
+
+  {id:'La', name:'Lock Ankle', region:'Legs', tier:2, drs:2.5,
+   description:'Both ankles locked together, feet flat on the floor or crossed at the ankle.',
+   confirming:['Closed gesture','Seated position'],
+   application:'Withholding or restraint signal. Often appears when someone is holding back information or suppressing an urge to leave.',
+   scenario:'A subject suddenly locks both ankles together tightly under their chair. What are you seeing?',
+   options:['Lock Ankle (La)','Leg Cross (Lg)','In Air (Ia)','Toes Up (Agg)']},
+
+  {id:'Agg', name:'Toes Up', region:'Legs', tier:2, drs:1.0,
+   description:'Toes pointed upward while heel remains on the floor.',
+   confirming:['Positive affect','Open gesture'],
+   application:'Positive or agreement signal. Toes up often accompany positive internal responses. Good signal that your approach is working.',
+   scenario:'While discussing options, the subject\'s toes visibly lift upward while their heels stay on the floor. This is:',
+   options:['Toes Up (Agg)','In Air (Ia)','Lock Ankle (La)','Leg Cross (Lg)']},
+
+  // OBJECT - Tier 1
+  {id:'Wc', name:'Watch Check', region:'Object', tier:1, drs:1.0,
+   description:'Looking at a watch or phone for the time during conversation.',
+   confirming:['Closed gesture','Distraction indicators'],
+   application:'Disengagement signal. Subject is thinking about time or an exit. Shift your approach to re-engage or close out.',
+   scenario:'In the middle of your pitch, the subject glances at their watch. What element are you observing?',
+   options:['Watch Check (Wc)','Object-Mouth (Om)','Carelessness (Bc)','Grooming (Gm)']},
+
+  {id:'Gm', name:'Grooming', region:'Object', tier:1, drs:2.5,
+   description:'Self-grooming behaviors such as adjusting clothing, fixing hair, or brushing lint.',
+   confirming:['Self-focus','Variable gesture'],
+   application:'Anxiety or self-consciousness signal. Often appears under scrutiny. Context determines if it is attraction or stress.',
+   scenario:'During a tense exchange, the subject begins adjusting their collar and smoothing their shirt repeatedly. What is this?',
+   options:['Grooming (Gm)','Watch Check (Wc)','Carelessness (Bc)','Covering (CC)']},
+
+  {id:'BC', name:'Carelessness', region:'Object', tier:2, drs:1.0,
+   description:'Casual or careless handling of objects, dropping items intentionally or appearing unconcerned.',
+   confirming:['Open gesture','Relaxed posture'],
+   application:'Signals ease or dominance. Subject is comfortable enough to be careless. Or using it to project false confidence.',
+   scenario:'A subject tosses their keys carelessly on the table and leans back. What element are you reading?',
+   options:['Carelessness (BC)','Watch Check (Wc)','Grooming (Gm)','Object-Mouth (Om)']},
+
+  // VERBAL - Tier 1
+  {id:'Hes', name:'Hesitancy', region:'Verbal', tier:1, drs:1.0,
+   description:'Pauses, filler words or delays before answering a direct question.',
+   confirming:['Verbal','Pause before answer'],
+   application:'Note what triggers hesitancy. The topic that causes it is worth pursuing. Do not rush to fill the silence.',
+   scenario:'You ask a direct yes/no question and the subject says "uh... well... I mean..." before answering. What is this?',
+   options:['Hesitancy (Hes)','Non-Answer (NA)','Pronoun Absent (Prn)','Chronology (Chr)']},
+
+  {id:'NA', name:'Non-Answer', region:'Verbal', tier:1, drs:2.0,
+   description:'Responding to a question with a statement that does not directly answer what was asked.',
+   confirming:['Verbal','Topic change'],
+   application:'High value indicator. The subject answered a different question. Return to the original question without telegraphing you noticed.',
+   scenario:'You ask "Were you there that night?" and the subject responds "I\'ve always been honest with everyone." What is this?',
+   options:['Non-Answer (NA)','Hesitancy (Hes)','Resume (Res)','Chronology (Chr)']},
+
+  {id:'Prn', name:'Pronoun Absent', region:'Verbal', tier:2, drs:2.0,
+   description:'Omitting first-person pronouns when describing personal actions or events.',
+   confirming:['Verbal','Statement analysis'],
+   application:'Distancing language. "Went to the store" instead of "I went to the store" creates psychological distance from the action.',
+   scenario:'When asked what they did, the subject says "Went home. Made dinner. Went to sleep." without using "I". What element is this?',
+   options:['Pronoun Absent (Prn)','Non-Answer (NA)','Hesitancy (Hes)','Mini-Confess (Mc)']},
+
+  {id:'Res', name:'Resume', region:'Verbal', tier:2, drs:2.0,
+   description:'Returning to a specific topic unprompted after it was passed over or closed.',
+   confirming:['Verbal','Unprompted return'],
+   application:'The subject feels unfinished with the topic. This often reveals what is bothering them most. Explore it openly.',
+   scenario:'Twenty minutes after you moved past a topic, the subject brings it back up without you asking. What is this element?',
+   options:['Resume (Res)','Non-Answer (NA)','Hesitancy (Hes)','Chronology (Chr)']},
+
+  {id:'Chr', name:'Chronology', region:'Verbal', tier:3, drs:4.0,
+   description:'Inconsistencies in the timeline or sequence of events when retelling a story.',
+   confirming:['Verbal','Timeline inconsistency'],
+   application:'High value deception indicator. Ask subjects to retell events in reverse chronological order. Fabricated stories fall apart.',
+   scenario:'The subject\'s timeline of events shifts between tellings in ways that do not add up. What element are you tracking?',
+   options:['Chronology (Chr)','Resume (Res)','Non-Answer (NA)','Hesitancy (Hes)']},
+
+  {id:'Mc', name:'Mini-Confess', region:'Verbal', tier:3, drs:3.0,
+   description:'A small admission embedded in a larger denial, often passed over quickly.',
+   confirming:['Verbal','Embedded admission'],
+   application:'Catch these in real time. The subject is testing your reaction. If you miss it, they move on. If you probe it, truth emerges.',
+   scenario:'The subject says "Not that I did anything wrong, but I did borrow it without asking." What element is embedded here?',
+   options:['Mini-Confess (Mc)','Resume (Res)','Hesitancy (Hes)','Non-Answer (NA)']},
+];
+
+// =====================================================
+// STATE
+// =====================================================
+
+let state = {
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  totalAttempts: 0,
+  totalCorrect: 0,
+  elementHistory: {}, // id -> {seen, correct}
+  regionHistory: {}, // region -> {attempts, correct}
+  unlockedTier: 1,
+  mode: 'recognition',
+  activeRegion: 'All',
+  currentQuestion: null,
+  answered: false,
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('bte_trainer_v1');
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch(e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem('bte_trainer_v1', JSON.stringify(state)); } catch(e) {}
+}
+
+function resetStats() {
+  if (!confirm('Reset all stats and progress? This cannot be undone.')) return;
+  localStorage.removeItem('bte_trainer_v1');
+  state = {
+    score:0, streak:0, bestStreak:0, totalAttempts:0, totalCorrect:0,
+    elementHistory:{}, regionHistory:{}, unlockedTier:1,
+    mode:state.mode, activeRegion:state.activeRegion,
+    currentQuestion:null, answered:false
+  };
+  updateHeader();
+  renderStats();
+  nextQuestion();
+}
+
+// =====================================================
+// TIER UNLOCKING
+// =====================================================
+
+function checkUnlock() {
+  const t1done = ELEMENTS.filter(e=>e.tier===1).every(e=>{
+    const h = state.elementHistory[e.id];
+    return h && h.correct >= 2;
+  });
+  if (t1done && state.unlockedTier < 2) {
+    state.unlockedTier = 2;
+    showUnlockBanner('Tier 2 elements unlocked. You now have access to higher-complexity behaviors.');
+    return true;
+  }
+  const t2done = ELEMENTS.filter(e=>e.tier<=2).every(e=>{
+    const h = state.elementHistory[e.id];
+    return h && h.correct >= 2;
+  });
+  if (t2done && state.unlockedTier < 3) {
+    state.unlockedTier = 3;
+    showUnlockBanner('Tier 3 unlocked. You now have access to the advanced deception indicators.');
+    return true;
+  }
+  return false;
+}
+
+function showUnlockBanner(text) {
+  const b = document.getElementById('unlock-banner');
+  document.getElementById('unlock-text').textContent = text;
+  b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'), 5000);
+}
+
+function getAvailableElements() {
+  return ELEMENTS.filter(e => e.tier <= state.unlockedTier);
+}
+
+// =====================================================
+// NAVIGATION
+// =====================================================
+
+function showTab(tab) {
+  ['practice','stats','reference'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display = t===tab ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['practice','stats','reference'][i]===tab);
+  });
+  if (tab==='stats') renderStats();
+  if (tab==='reference') renderReference();
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['recognition','application'][i]===mode);
+  });
+  nextQuestion();
+}
+
+// =====================================================
+// FILTER
+// =====================================================
+
+function buildFilters() {
+  const container = document.getElementById('region-filters');
+  const regions = ['All', ...REGIONS];
+  container.innerHTML = regions.map(r =>
+    `<button class="filter-chip ${r===state.activeRegion?'active':''}" onclick="setRegion('${r}')">${r}</button>`
+  ).join('');
+}
+
+function setRegion(r) {
+  state.activeRegion = r;
+  buildFilters();
+  nextQuestion();
+}
+
+// =====================================================
+// QUESTION ENGINE
+// =====================================================
+
+function getPool() {
+  let pool = getAvailableElements();
+  if (state.activeRegion !== 'All') pool = pool.filter(e=>e.region===state.activeRegion);
+  return pool;
+}
+
+function pickQuestion(pool) {
+  if (!pool.length) return null;
+  // Weight toward elements seen less or answered wrong
+  const weighted = [];
+  pool.forEach(e => {
+    const h = state.elementHistory[e.id] || {seen:0, correct:0};
+    const accuracy = h.seen > 0 ? h.correct / h.seen : 0.5;
+    const weight = Math.max(1, 5 - Math.floor(accuracy * 4));
+    for (let i=0; i<weight; i++) weighted.push(e);
+  });
+  return weighted[Math.floor(Math.random() * weighted.length)];
+}
+
+function shuffleOptions(options) {
+  return options.slice().sort(()=>Math.random()-0.5);
+}
+
+function nextQuestion() {
+  state.answered = false;
+  const pool = getPool();
+  if (!pool.length) {
+    document.getElementById('question-area').innerHTML = `
+      <div class="empty-state">No elements available for this region at your current level.<br>Complete more questions to unlock higher tiers.</div>`;
+    return;
+  }
+
+  const el = pickQuestion(pool);
+  state.currentQuestion = el;
+  const opts = shuffleOptions(el.options);
+
+  const tierLabel = el.tier === 1 ? '<span class="tier-badge tier-1">T1</span>' :
+                    el.tier === 2 ? '<span class="tier-badge tier-2">T2</span>' :
+                    '<span class="tier-badge tier-3">T3</span>';
+
+  const drsClass = el.drs <= 1.5 ? 'drs-low' : el.drs <= 2.5 ? 'drs-mid' : 'drs-high';
+
+  let questionHTML = '';
+
+  if (state.mode === 'recognition') {
+    questionHTML = `
+      <div class="card">
+        <div class="card-eyebrow"><span class="region-tag">${el.region}</span> &middot; Recognition${tierLabel}</div>
+        <div class="question-text">What behavioral element is described below?</div>
+        <div class="scenario-context">${el.description}</div>
+        <div class="options" id="options">
+          ${opts.map((o,i)=>`
+            <button class="option-btn" onclick="answer('${o}', '${el.id}')" id="opt-${i}">
+              <span class="option-letter">${'ABCD'[i]}</span>${o}
+            </button>`).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="card-actions">
+          <button class="btn btn-ghost" id="skip-btn" onclick="nextQuestion()">Skip</button>
+        </div>
+      </div>`;
+  } else {
+    questionHTML = `
+      <div class="card">
+        <div class="card-eyebrow"><span class="region-tag">${el.region}</span> &middot; Application${tierLabel}</div>
+        <div class="question-text">What element are you observing?</div>
+        <div class="scenario-context">${el.scenario}</div>
+        <div class="options" id="options">
+          ${opts.map((o,i)=>`
+            <button class="option-btn" onclick="answer('${o}', '${el.id}')" id="opt-${i}">
+              <span class="option-letter">${'ABCD'[i]}</span>${o}
+            </button>`).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="card-actions">
+          <button class="btn btn-ghost" id="skip-btn" onclick="nextQuestion()">Skip</button>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('question-area').innerHTML = questionHTML;
+  updateProgress();
+}
+
+function answer(chosen, correctId) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const el = ELEMENTS.find(e=>e.id===correctId);
+  const correctOption = el.options[0]; // first option is always the correct one
+  const isCorrect = chosen === correctOption;
+
+  // Update history
+  if (!state.elementHistory[el.id]) state.elementHistory[el.id] = {seen:0, correct:0};
+  state.elementHistory[el.id].seen++;
+  if (!state.regionHistory[el.region]) state.regionHistory[el.region] = {attempts:0, correct:0};
+  state.regionHistory[el.region].attempts++;
+  state.totalAttempts++;
+
+  if (isCorrect) {
+    state.elementHistory[el.id].correct++;
+    state.regionHistory[el.region].correct++;
+    state.totalCorrect++;
+    state.score += el.tier * 10;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  } else {
+    state.streak = 0;
+  }
+
+  // Highlight options
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    const txt = btn.textContent.trim().replace(/^[A-D]/,'').trim();
+    const isThisCorrect = btn.textContent.includes(correctOption.slice(0,6));
+    const isThisChosen = btn.textContent.includes(chosen.slice(0,6));
+
+    btn.disabled = true;
+    if (isThisCorrect) btn.classList.add(isCorrect && isThisChosen ? 'correct' : 'revealed');
+    else if (isThisChosen && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const drsClass = el.drs <= 1.5 ? 'drs-low' : el.drs <= 2.5 ? 'drs-mid' : 'drs-high';
+
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `
+    <div class="feedback-title">${isCorrect ? 'Correct.' : 'Not quite.'}</div>
+    <div class="feedback-body">
+      <strong>${el.name} (${el.id})</strong><br>
+      ${el.description}<br><br>
+      <em>How to apply it:</em> ${el.application}
+      <br><span class="drs-badge ${drsClass}">DRS ${el.drs}</span>
+    </div>`;
+
+  // Replace skip button with next
+  document.getElementById('skip-btn').outerHTML =
+    `<button class="btn btn-primary" onclick="nextQuestion()">Next</button>`;
+
+  checkUnlock();
+  updateHeader();
+  saveState();
+}
+
+// =====================================================
+// PROGRESS
+// =====================================================
+
+function updateProgress() {
+  const available = getAvailableElements();
+  const seen = available.filter(e=> state.elementHistory[e.id]?.seen > 0).length;
+  const pct = available.length > 0 ? (seen / available.length) * 100 : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function updateHeader() {
+  document.getElementById('hdr-score').textContent = state.score;
+  document.getElementById('hdr-streak').textContent = state.streak;
+  document.getElementById('hdr-level').textContent = state.unlockedTier;
+}
+
+// =====================================================
+// STATS
+// =====================================================
+
+function renderStats() {
+  const acc = state.totalAttempts > 0
+    ? Math.round((state.totalCorrect / state.totalAttempts) * 100) : 0;
+
+  document.getElementById('st-score').textContent = state.score;
+  document.getElementById('st-accuracy').textContent = acc + '%';
+  document.getElementById('st-attempts').textContent = state.totalAttempts + ' attempts';
+  document.getElementById('st-streak').textContent = state.bestStreak;
+
+  const seen = Object.keys(state.elementHistory).length;
+  const avail = getAvailableElements().length;
+  document.getElementById('st-seen').textContent = seen;
+  document.getElementById('st-total-el').textContent = `of ${avail} unlocked`;
+
+  // Region breakdown
+  const rb = document.getElementById('region-breakdown');
+  rb.innerHTML = REGIONS.map(r => {
+    const h = state.regionHistory[r] || {attempts:0, correct:0};
+    const pct = h.attempts > 0 ? Math.round(h.correct / h.attempts * 100) : 0;
+    return `<div class="region-row">
+      <div class="region-name">${r}</div>
+      <div class="region-bar-wrap"><div class="region-bar-fill" style="width:${pct}%"></div></div>
+      <div class="region-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  // Weak spots
+  const ws = document.getElementById('weak-spots');
+  const weak = ELEMENTS
+    .filter(e => state.elementHistory[e.id]?.seen >= 2)
+    .map(e => ({
+      el: e,
+      acc: state.elementHistory[e.id].correct / state.elementHistory[e.id].seen
+    }))
+    .filter(x => x.acc < 0.6)
+    .sort((a,b) => a.acc - b.acc)
+    .slice(0, 5);
+
+  if (!weak.length) {
+    ws.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0">No weak spots yet. Keep going.</div>';
+  } else {
+    ws.innerHTML = weak.map(x => `
+      <div class="region-row">
+        <div class="region-name">${x.el.name} <span style="color:var(--text-muted);font-size:11px">(${x.el.region})</span></div>
+        <div class="region-bar-wrap"><div class="region-bar-fill" style="width:${Math.round(x.acc*100)}%;background:var(--red)"></div></div>
+        <div class="region-pct" style="color:var(--red)">${Math.round(x.acc*100)}%</div>
+      </div>`).join('');
+  }
+}
+
+// =====================================================
+// REFERENCE
+// =====================================================
+
+function renderReference() {
+  // Build filters
+  const rf = document.getElementById('ref-filters');
+  const regions = ['All', ...REGIONS];
+  rf.innerHTML = regions.map(r =>
+    `<button class="filter-chip ${r===state.activeRegion?'active':''}" onclick="setRefRegion('${r}')">${r}</button>`
+  ).join('');
+
+  const pool = state.activeRegion === 'All'
+    ? getAvailableElements()
+    : getAvailableElements().filter(e=>e.region===state.activeRegion);
+
+  const rl = document.getElementById('ref-list');
+  if (!pool.length) {
+    rl.innerHTML = '<div class="empty-state">No elements in this region yet.</div>';
+    return;
+  }
+
+  rl.innerHTML = pool.map(e => {
+    const drsClass = e.drs <= 1.5 ? 'drs-low' : e.drs <= 2.5 ? 'drs-mid' : 'drs-high';
+    const tierLabel = e.tier === 1 ? '<span class="tier-badge tier-1">T1</span>' :
+                      e.tier === 2 ? '<span class="tier-badge tier-2">T2</span>' :
+                      '<span class="tier-badge tier-3">T3</span>';
+    const h = state.elementHistory[e.id];
+    const acc = h && h.seen > 0 ? Math.round(h.correct/h.seen*100)+'%' : 'New';
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="card-eyebrow"><span class="region-tag">${e.region}</span> ${tierLabel} <span class="drs-badge ${drsClass}">DRS ${e.drs}</span> <span style="margin-left:auto;color:var(--text-muted);font-size:11px">Your accuracy: ${acc}</span></div>
+      <div style="font-size:16px;font-weight:600;margin-bottom:8px">${e.name} <span style="color:var(--text-muted);font-size:13px;font-family:var(--font-mono)">${e.id}</span></div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;line-height:1.6">${e.description}</div>
+      <div style="font-size:12px;color:var(--accent);line-height:1.6"><strong>Apply:</strong> ${e.application}</div>
+    </div>`;
+  }).join('');
+}
+
+function setRefRegion(r) {
+  state.activeRegion = r;
+  renderReference();
+}
+
+// =====================================================
+// INIT
+// =====================================================
+
+loadState();
+buildFilters();
+updateHeader();
+nextQuestion();
+</script>
+</body>
+</html>
